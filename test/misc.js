@@ -179,6 +179,31 @@ describe('Links validation', function () {
 
 });
 
+describe('Autolinks', function () {
+
+  it('Should still parse autolinks next to unterminated "<"', function () {
+    var md = new Remarkable();
+
+    assert.strictEqual(md.render('<http://example.com>'), '<p><a href="http://example.com">http://example.com</a></p>\n');
+    assert.strictEqual(md.render('<foo@example.com>'), '<p><a href="mailto:foo@example.com">foo@example.com</a></p>\n');
+    assert.strictEqual(md.render('<a <http://example.com>'), '<p>&lt;a <a href="http://example.com">http://example.com</a></p>\n');
+    assert.strictEqual(md.render('<http://example.com <b>'), '<p>&lt;http://example.com &lt;b&gt;</p>\n');
+  });
+
+  it('Should not take quadratic time on many unterminated "<"', function () {
+    this.timeout(10000);
+
+    var md = new Remarkable();
+    var src = new Array(50001).join('<a') + '>';
+    var start = Date.now();
+
+    md.render(src);
+
+    assert.ok(Date.now() - start < 2000, 'autolink rule took too long on many unterminated "<"');
+  });
+
+});
+
 describe('Link target', function () {
 
   it('Should not have target when linkTarget is not defined', function () {
