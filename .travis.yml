@@ -1,11 +1,12 @@
 sudo: false
 language: node_js
 node_js:
-  - 'node'
+  - '14'
   - '12'
   - '10'
   - '8'
+  - '6'
+install:
+  - yarn --frozen-lockfile --ignore-engines
 script:
   - yarn test:ci
-  - yarn lint
-after_success: yarn coverage

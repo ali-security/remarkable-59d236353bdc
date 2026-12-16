@@ -1,0 +1,30 @@
+name: seal-build
+
+# Build-and-pack only: the test suite runs on Travis (.travis.yml).
+on:
+  workflow_dispatch: {}
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '14'
+          cache: yarn
+      - name: Install dependencies
+        run: yarn --frozen-lockfile
+      - name: Build dist (prepublishOnly)
+        run: yarn build
+      - name: Pack
+        run: |
+          mkdir -p seal-out
+          yarn pack --filename seal-out/remarkable-2.0.1.tgz
+          tar tzvf seal-out/remarkable-2.0.1.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remarkable-tgz
+          path: seal-out/remarkable-2.0.1.tgz
+          if-no-files-found: error
